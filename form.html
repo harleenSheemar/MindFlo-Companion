@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>MindBridge Mental Wellness Assessment</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .container {
+            max-width: 700px; width: 100%;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            padding: 40px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        h1 { text-align: center; color: #4a5568; margin-bottom: 10px; font-size: 2.2em; font-weight: 700; }
+        h3 { color: #2d3748; margin: 30px 0 20px 0; font-size: 1.4em; font-weight: 600; }
+        label { font-weight: 600; color: #4a5568; display: block; margin-bottom: 8px; font-size: 1em; }
+        input, select {
+            width: 100%; padding: 12px 16px; margin-bottom: 20px; border: 2px solid #e2e8f0;
+            border-radius: 12px; font-size: 16px; transition: all 0.3s ease; background: #f8fafc;
+        }
+        input:focus, select:focus {
+            outline: none; border-color: #667eea; background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); transform: translateY(-2px);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
+            padding: 16px; border: none; width: 100%; font-size: 18px; font-weight: 600;
+            border-radius: 12px; cursor: pointer; transition: all 0.3s ease;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        button:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4); }
+        button:active { transform: translateY(-1px); }
+        .result {
+            margin-top: 30px; padding: 25px; background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3); display: none;
+        }
+        .result h3 { margin-bottom: 15px; color: white; }
+        .result p { margin-bottom: 10px; font-size: 1.1em; font-weight: 500; }
+        .result.show { display: block; animation: slideIn 0.5s ease; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 30px 20px; margin: 10px; }
+            h1 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MindBridge</h1>
+        <p style="text-align: center; color: #718096; margin-bottom: 30px; font-size: 1.1em;">Mental Wellness Assessment</p>
+
+        <h3>Basic Information</h3>
+        <label>Age</label><input type="number" id="age" min="16" max="30" placeholder="Enter your age">
+        <label>CGPA</label><input type="number" step="0.1" id="cgpa" min="0" max="10" placeholder="e.g., 8.5">
+        <label>Financial Stress (0-5)</label><input type="number" id="financial" min="0" max="5" placeholder="0=No stress, 5=High">
+        <label>Semester Credit Load</label><input type="number" id="credits" min="0" placeholder="e.g., 18">
+
+        <h3>Self-Assessment Questions</h3>
+        <label>1. How often do you feel overwhelmed by academic work?</label>
+        <select id="q1"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>2. How often do you feel pressure to perform academically?</label>
+        <select id="q2"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>3. How often do you struggle to relax after studying?</label>
+        <select id="q3"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>4. How often do you feel nervous or anxious?</label>
+        <select id="q4"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>5. How often do you overthink future outcomes?</label>
+        <select id="q5"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>6. How often do you feel restless?</label>
+        <select id="q6"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>7. How often do you feel little interest in activities?</label>
+        <select id="q7"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>8. How often do you feel tired or low energy?</label>
+        <select id="q8"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+        <label>9. How often do you feel sad or emotionally low?</label>
+        <select id="q9"><option value="0">Never</option><option value="1">Sometimes</option><option value="2">Often</option><option value="3">Always</option></select>
+
+        <button onclick="predict()">Analyze Mental Wellness</button>
+        <div class="result" id="result"></div>
+    </div>
+    <script>
+        function predict(){
+            const required = ['age','cgpa','financial','credits'];
+            for(let f of required){ if(!document.getElementById(f).value){ alert('Fill basic info first.'); return; } }
+            const btn = event.target; btn.textContent='Analyzing...'; btn.disabled=true;
+            let age=parseInt(document.getElementById("age").value), cgpa=parseFloat(document.getElementById("cgpa").value),
+                financial=parseInt(document.getElementById("financial").value), credits=parseInt(document.getElementById("credits").value),
+                q1=parseInt(document.getElementById("q1").value),q2=parseInt(document.getElementById("q2").value),q3=parseInt(document.getElementById("q3").value),
+                q4=parseInt(document.getElementById("q4").value),q5=parseInt(document.getElementById("q5").value),q6=parseInt(document.getElementById("q6").value),
+                q7=parseInt(document.getElementById("q7").value),q8=parseInt(document.getElementById("q8").value),q9=parseInt(document.getElementById("q9").value);
+            let stress=Math.round((q1+q2+q3)/3), anxiety=Math.round((q4+q5+q6)/3), depression=Math.round((q7+q8+q9)/3);
+            fetch("http://127.0.0.1:8000/predict",{method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({Age:age,CGPA:cgpa,Stress_Level:stress,Depression_Score:depression,Anxiety_Score:anxiety,
+                                     Financial_Stress:financial,Semester_Credit_Load:credits})})
+            .then(r=>r.json()).then(d=>{
+                document.getElementById("result").innerHTML="<h3> Prediction Result</h3><p><b>Mental Risk Level:</b> "+d["Predicted Mental Risk"]+"</p><p><b>Recommendation:</b> "+d["Recommendation"]+"</p>";
+                document.getElementById("result").classList.add("show");
+            }).catch(e=>{alert("API error—check server.");console.error(e);}).finally(()=>{
+                btn.textContent=' Analyze Mental Wellness'; btn.disabled=false;
+            });
+        }
+    </script>
+</body>
+</html>
